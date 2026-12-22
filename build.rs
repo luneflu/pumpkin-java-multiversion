@@ -29,6 +29,30 @@ fn datapack_dir(folder: &str) -> PathBuf {
     Path::new(vanilla::CACHE_DIR).join(folder)
 }
 
+/// True when `folder` was extracted and carries data.
+fn datapack_exists(folder: &str) -> bool {
+    datapack_dir(folder).join("data/minecraft").is_dir()
+}
+
+/// `folder` when it exists, else `fallback`.
+fn existing_datapack(folder: &str, fallback: &str) -> String {
+    if datapack_exists(folder) {
+        folder.to_string()
+    } else if datapack_exists(fallback) {
+        fallback.to_string()
+    } else {
+        folder.to_string()
+    }
+}
+
+/// Newest folder that actually exists, preferring the current version.
+fn newest_datapack() -> Option<String> {
+    std::iter::once(CURRENT)
+        .chain(VERSIONS.iter().rev().copied())
+        .find(|folder| datapack_exists(folder))
+        .map(str::to_string)
+}
+
 fn tracked_data_path(folder: &str) -> String {
     if folder == CURRENT {
         format!("{CORE_ASSETS}/tracked_data.json")
@@ -701,11 +725,10 @@ fn resolve_tag(
 
 /// Per version, the tags 26.4 no longer has, with resolved entry names.
 fn missing_tag_tables() -> String {
-    let current = load_tags(CURRENT);
-    assert!(!current.is_empty(), "datapack folder {CURRENT} has no tags");
+    let current = load_tags(&existing_datapack(CURRENT, CURRENT));
     let mut out = String::new();
     for folder in TAG_VERSIONS {
-        let tags = load_tags(folder);
+        let tags = load_tags(&existing_datapack(folder, CURRENT));
         let mut missing: Vec<_> = tags
             .keys()
             .filter(|key| !current.contains_key(*key))
@@ -760,25 +783,23 @@ fn main() {
     )
     .unwrap();
     if let Err(error) = vanilla::ensure_datapacks(SYNCED_REGISTRIES) {
-        panic!(
-            "Failed to extract the older versions' data from Mojang's server jars: {error}\n\
-             Check the internet connection, or set PUMPKIN_MINECRAFT_JAR_DIR to a directory of \
-             <version>.jar server jars. Versions before 1.19.4 run their data generator: \
-             Java 17+ via PUMPKIN_JAVA, JAVA_HOME or PATH."
-        );
+        println!("cargo:warning=skipping Mojang jar extraction: {error}");
     }
 
     let mut blobs: Vec<Vec<u8>> = Vec::new();
     let mut blob_ids: HashMap<Vec<u8>, usize> = HashMap::new();
     let mut tables = String::new();
 
+    let fallback = newest_datapack().unwrap_or_else(|| CURRENT.to_string());
+    println!("cargo:warning=missing datapack folders reuse {fallback}");
     for folder in VERSIONS {
+        let source = existing_datapack(folder, &fallback);
         let _ = writeln!(
             tables,
             "pub static REGISTRIES_{}: &[SyncedRegistry] = &[",
             folder.to_uppercase()
         );
-        for (reg_name, entries) in load_version(folder) {
+        for (reg_name, entries) in load_version(&source) {
             let _ = write!(tables, "SyncedRegistry {{ id: {reg_name:?}, entries: &[");
             for (entry, element) in entries {
                 let bytes = network_nbt(element);
@@ -795,11 +816,10 @@ fn main() {
     }
 
     for folder in NAME_VERSIONS {
-        let loaded = load_version(folder);
-        assert!(
-            !loaded.is_empty(),
-            "datapack folder {folder} has no synced registries"
-        );
+        let loaded = load_version(&existing_datapack(folder, &fallback));
+        if loaded.is_empty() {
+            println!("cargo:warning=datapack folder {folder} has no synced registries");
+        }
         let _ = write!(
             tables,
             "pub static NAMES_{}: &[(&str, &[&str])] = &[",

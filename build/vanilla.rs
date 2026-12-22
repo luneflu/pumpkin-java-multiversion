@@ -19,19 +19,6 @@ const JAVA_ENV: &str = "PUMPKIN_JAVA";
 
 /// Datapack folder and the server jar it comes from
 const JAR_SOURCES: &[(&str, &str)] = &[
-    ("1_19_4", "1.19.4"),
-    ("1_20", "1.20.1"),
-    ("1_20_2", "1.20.4"),
-    ("1_21", "1.21.1"),
-    ("1_21_2", "1.21.3"),
-    ("1_21_4", "1.21.4"),
-    ("1_21_5", "1.21.5"),
-    ("1_21_6", "1.21.6"),
-    ("1_21_7", "1.21.8"),
-    ("1_21_9", "1.21.10"),
-    ("1_21_11", "1.21.11"),
-    ("26_1", "26.1.2"),
-    ("26_2", "26.2"),
     ("26_3", "26.3"),
     ("26_4", "26.4.1"),
 ];
@@ -41,23 +28,12 @@ pub const CACHE_DIR: &str = "assets/datapacks";
 
 /// Datapack folder and the server jar whose data generator reports its registries. Built into
 /// the game before 1.19.4, so no jar has them as files.
-const GENERATOR_SOURCES: &[(&str, &str)] = &[
-    ("1_16_2", "1.16.2"),
-    ("1_17", "1.17.1"),
-    ("1_18", "1.18.1"),
-    ("1_18_2", "1.18.2"),
-    ("1_19", "1.19"),
-    ("1_19_1", "1.19.2"),
-];
+const GENERATOR_SOURCES: &[(&str, &str)] = &[];
 
 type DimensionTypeStep = (&'static str, &'static str, fn(&mut Map<String, Value>));
 
 /// Dimension types no report has before 1.18: folder, folder it comes from, conversion.
-const DIMENSION_TYPE_STEPS: &[DimensionTypeStep] = &[
-    ("1_17", "1_18", dimension_type_1_17),
-    ("1_16_2", "1_17", dimension_type_1_16_2),
-    ("1_16", "1_16_2", dimension_type_1_16_1),
-];
+const DIMENSION_TYPE_STEPS: &[DimensionTypeStep] = &[];
 
 /// Stamp of the generated folders. Rebuilt together: dimension types derive across folders.
 const GENERATED_STAMP: &str = "reports 1.16.2 1.17.1 1.18.1 1.18.2 1.19 1.19.2";

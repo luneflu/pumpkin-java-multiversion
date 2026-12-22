@@ -75,7 +75,6 @@ pub const fn from_wasm_java_version(
         W::V262 => JavaMinecraftVersion::V_26_2,
         W::V263 => JavaMinecraftVersion::V_26_3,
         W::V264 => JavaMinecraftVersion::V_26_4,
-        W::V2641 => JavaMinecraftVersion::V_26_4_1,
         W::Unknown => JavaMinecraftVersion::Unknown,
     }
 }
@@ -140,7 +139,6 @@ pub const fn to_wasm_java_version(
         JavaMinecraftVersion::V_26_2 => W::V262,
         JavaMinecraftVersion::V_26_3 => W::V263,
         JavaMinecraftVersion::V_26_4 => W::V264,
-        JavaMinecraftVersion::V_26_4_1 => W::V2641,
         JavaMinecraftVersion::Unknown => W::Unknown,
     }
 }
